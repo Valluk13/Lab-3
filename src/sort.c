@@ -12,7 +12,7 @@ StackStatus insertion_sort_stack(Stack *st)
     while (stack_pop(st, &current) == STACK_OK)
     {
         int top_val = 0;
-        while (stack_peek(buffer, &top_val) == STACK_OK && top_val < current)
+        while (stack_peek(buffer, &top_val) == STACK_OK && top_val > current)
         {
             stack_pop(buffer, &top_val);
             if (stack_push(st, top_val) != STACK_OK)
