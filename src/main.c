@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "stack.h"
+#include "sort.h"
 #include "io_utils.h"
 
 #define DATA_FILE "data.txt"
@@ -81,6 +82,19 @@ int main(int argc, char *argv[])
             save_original_row(DATA_FILE, st);
             printf("Исходный ряд: ");
             print_stack(st);
+
+            StackStatus status = insertion_sort_stack(st);
+            if (status != STACK_OK)
+            {
+                fprintf(stderr, "%s\n", stack_status_to_string(status));
+            }
+            else
+            {
+                append_sorted_row(DATA_FILE, st);
+                printf("Отсортированный ряд: ");
+                print_stack(st);
+                printf("Результат сохранён в файл: %s\n", DATA_FILE);
+            }
         }
         else
         {
