@@ -35,6 +35,20 @@ int run_file_mode(const char *filename)
     return 0;
 }
 
+int ask_repeat(void)
+{
+    int repeat = 0;
+    while (1)
+    {
+        puts("\nХотите повторить работу? (1 — да, 0 — выход):");
+        int state = read_int_safe(&repeat);
+        if (state == 0) return 0;
+        if (state == -1) continue;
+        if (repeat == 0 || repeat == 1) return repeat;
+        fprintf(stderr, "Ошибка: введите 1 (да) или 0 (выход).\n");
+    }
+}
+
 int main(int argc, char *argv[])
 {
     if (argc == 3 && strcmp(argv[1], "--file") == 0)
@@ -58,6 +72,7 @@ int main(int argc, char *argv[])
         int state = read_stack_line(stdin, st);
         if (state == 0)
         {
+            puts("Ввод завершён (EOF).");
             stack_free(st);
             break;
         }
@@ -72,14 +87,11 @@ int main(int argc, char *argv[])
             fprintf(stderr, "Ошибка ввода.\n");
         }
         stack_free(st);
-
-        puts("\nХотите повторить работу? (1 — да, 0 — выход):");
-        if (read_int_safe(&repeat) != 1)
-        {
-            repeat = 0;
-        }
+        repeat = ask_repeat();
     } while (repeat == 1);
 
     puts("Программа успешно завершила работу.");
     return 0;
 }
+
+
