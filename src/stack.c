@@ -89,3 +89,8 @@ int stack_is_empty(const Stack *st)
 {
     return (st == NULL || st->top == NULL) ? 1 : 0;
 }
+
+
+
+
+
