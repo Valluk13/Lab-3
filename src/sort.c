@@ -165,6 +165,11 @@ StackStatus merge_sort_stack(Stack *st)
         }
     }
 
+    stack_free(merged);
     return STACK_OK;
 }
+
+
+
+
 

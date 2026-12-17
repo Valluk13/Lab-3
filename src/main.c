@@ -18,7 +18,8 @@ int run_file_mode(const char *filename)
         return 1;
     }
 
-    if (!load_rows_from_file(filename, orig, sorted))
+    int rows = load_rows_from_file(filename, orig, sorted);
+    if (rows == 0)
     {
         fprintf(stderr, "Ошибка: не удалось открыть или прочитать файл '%s'.\n", filename);
         stack_free(orig);
@@ -26,10 +27,29 @@ int run_file_mode(const char *filename)
         return 1;
     }
 
-    printf("Предыдущий введённый ряд: ");
-    print_stack(orig, 1);
-    printf("Отсортированный ряд: ");
-    print_stack(sorted, 1);
+    if (rows == 2)
+    {
+        printf("Предыдущий введённый ряд: ");
+        print_stack(orig, 1);
+        printf("Отсортированный ряд: ");
+        print_stack(sorted, 1);
+    }
+    else
+    {
+        printf("Предыдущий введённый ряд: ");
+        print_stack(orig, 1);
+
+        StackStatus status = insertion_sort_stack(orig);
+        if (status != STACK_OK)
+        {
+            fprintf(stderr, "%s\n", stack_status_to_string(status));
+            stack_free(orig);
+            stack_free(sorted);
+            return 1;
+        }
+        printf("Отсортированный ряд: ");
+        print_stack(orig, 0);
+    }
 
     stack_free(orig);
     stack_free(sorted);
@@ -56,6 +76,10 @@ int main(int argc, char *argv[])
     {
         return run_file_mode(argv[2]);
     }
+    if (argc == 2 && strncmp(argv[1], "--file=", 7) == 0 && argv[1][7] != '\0')
+    {
+        return run_file_mode(argv[1] + 7);
+    }
     if (argc != 1)
     {
         fprintf(stderr, "Использование: %s [--file <имя_файла>]\n", argv[0]);
@@ -70,6 +94,12 @@ int main(int argc, char *argv[])
         puts("Введите целые числа через пробел:");
 
         Stack *st = stack_create();
+        if (st == NULL)
+        {
+            fprintf(stderr, "%s\n", stack_status_to_string(STACK_ERR_ALLOC));
+            return 1;
+        }
+
         int state = read_stack_line(stdin, st);
         if (state == 0)
         {
@@ -79,7 +109,10 @@ int main(int argc, char *argv[])
         }
         if (state == 1)
         {
-            save_original_row(DATA_FILE, st);
+            if (!save_original_row(DATA_FILE, st))
+            {
+                fprintf(stderr, "Ошибка: не удалось записать исходный ряд в файл '%s'.\n", DATA_FILE);
+            }
             printf("Исходный ряд: ");
             print_stack(st, 1);
 
@@ -90,16 +123,32 @@ int main(int argc, char *argv[])
             }
             else
             {
-                append_sorted_row(DATA_FILE, st);
+                if (!append_sorted_row(DATA_FILE, st))
+                {
+                    fprintf(stderr, "Ошибка: не удалось дописать отсортированный ряд в файл '%s'.\n", DATA_FILE);
+                }
                 printf("Отсортированный ряд: ");
                 print_stack(st, 0);
                 printf("Результат сохранён в файл: %s\n", DATA_FILE);
             }
         }
+        else if (state == -1)
+        {
+            fprintf(stderr, "Ошибка: пустой ввод. Введите хотя бы одно целое число.\n");
+        }
+        else if (state == -2)
+        {
+            fprintf(stderr, "Ошибка: во вводе найдены недопустимые символы (нужны только целые числа).\n");
+        }
+        else if (state == -3)
+        {
+            fprintf(stderr, "Ошибка: число выходит за пределы типа int.\n");
+        }
         else
         {
-            fprintf(stderr, "Ошибка ввода.\n");
+            fprintf(stderr, "%s\n", stack_status_to_string(STACK_ERR_ALLOC));
         }
+
         stack_free(st);
         repeat = ask_repeat();
     } while (repeat == 1);
