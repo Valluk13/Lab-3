@@ -8,6 +8,7 @@ typedef struct Node {
 
 struct Stack {
     Node *top;
+    int size;
 };
 
 const char *stack_status_to_string(StackStatus status)
@@ -27,6 +28,7 @@ Stack *stack_create(void)
     Stack *st = malloc(sizeof(Stack));
     if (st == NULL) return NULL;
     st->top = NULL;
+    st->size = 0;
     return st;
 }
 
@@ -41,6 +43,7 @@ void stack_free(Stack *st)
         cur = next_node;
     }
     st->top = NULL;
+    st->size = 0;
     free(st);
 }
 
@@ -54,6 +57,7 @@ StackStatus stack_push(Stack *st, int value)
     new_node->value = value;
     new_node->next = st->top;
     st->top = new_node;
+    st->size++;
     return STACK_OK;
 }
 
@@ -68,6 +72,7 @@ StackStatus stack_pop(Stack *st, int *out_val)
         *out_val = node->value;
     }
     st->top = node->next;
+    st->size--;
     free(node);
     node = NULL;
     return STACK_OK;
@@ -90,7 +95,9 @@ int stack_is_empty(const Stack *st)
     return (st == NULL || st->top == NULL) ? 1 : 0;
 }
 
-
-
-
+int stack_size(const Stack *st)
+{
+    if (st == NULL) return 0;
+    return st->size;
+}
 
