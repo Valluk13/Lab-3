@@ -2,6 +2,7 @@ import csv
 import os
 import matplotlib.pyplot as plt
 
+
 os.makedirs("plots", exist_ok=True)
 
 n_list = []
@@ -26,6 +27,14 @@ plt.legend()
 plt.savefig("plots/comparison.png", dpi=150)
 plt.close()
 
-print("График сохранён в plots/comparison.png")
-
+plt.figure(figsize=(8, 5))
+plt.plot(n_list, mrg_list, marker="o", color="orange", label="Сортировка слиянием")
+plt.title("Сортировка стека слиянием")
+plt.xlabel("Количество элементов (n)")
+plt.ylabel("Время (мс)")
+plt.grid(True)
+plt.legend()
+plt.savefig("plots/merge_sort.png", dpi=150)
+plt.close()
+print("Графики сохранены в plots/comparison.png и plots/merge_sort.png")
 
