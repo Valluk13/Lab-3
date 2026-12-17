@@ -1,4 +1,6 @@
 *.o
 lab3
 lab3.exe
+bench
+bench.exe
 data.txt
