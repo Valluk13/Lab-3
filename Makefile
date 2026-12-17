@@ -1,6 +1,5 @@
 CC = gcc
-CFLAGS = -std=c11 -Wall -Wextra
-
+CFLAGS = -std=c11 -Wall -Wextra -O2
 ifeq ($(OS),Windows_NT)
     EXE = .exe
 else

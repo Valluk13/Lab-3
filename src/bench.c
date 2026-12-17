@@ -46,7 +46,11 @@ int main(void)
         char path[64];
         snprintf(path, sizeof(path), "tests/test_%d.txt", n);
 
-        int runs = 1;
+        int runs = 2;
+        if (n <= 100) runs = 50;
+        else if (n <= 500) runs = 20;
+        else if (n <= 1000) runs = 10;
+        else if (n <= 4000) runs = 3;
         double total_ins = 0.0;
         double total_mrg = 0.0;
         int ok = 1;
