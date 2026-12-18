@@ -25,7 +25,7 @@ static int stacks_equal_and_sorted(Stack *a, Stack *b)
 
 int main(void)
 {
-    const int sizes[] = {100, 500, 1000, 2000, 4000, 6000, 8000, 10000};
+    const int sizes[] = {100, 200, 400, 800, 1600, 3200, 6400, 12800, 25600, 51200};
     int count = (int)(sizeof(sizes) / sizeof(sizes[0]));
 
     FILE *csv = fopen("results.csv", "w");
@@ -38,7 +38,7 @@ int main(void)
 
     puts("Замер скорости сортировок (стек на связном списке):");
     printf("%-8s | %-18s | %-18s | %-10s\n", "n", "Включение (мс)", "Слияние (мс)", "Проверка");
-    puts("----------------------------------------------------------------------------------------");
+    puts("------------------------------------------------------------------------------");
 
     for (int i = 0; i < count; i++)
     {
@@ -46,11 +46,12 @@ int main(void)
         char path[64];
         snprintf(path, sizeof(path), "tests/test_%d.txt", n);
 
-        int runs = 2;
-        if (n <= 100) runs = 50;
-        else if (n <= 500) runs = 20;
-        else if (n <= 1000) runs = 10;
-        else if (n <= 4000) runs = 3;
+        int runs;
+        if (n <= 200) runs = 50;
+        else if (n <= 800) runs = 20;
+        else if (n <= 3200) runs = 10;
+        else if (n <= 12800) runs = 3;
+        else runs = 2;
         double total_ins = 0.0;
         double total_mrg = 0.0;
         int ok = 1;
